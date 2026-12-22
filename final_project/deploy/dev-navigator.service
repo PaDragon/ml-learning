@@ -1,0 +1,23 @@
+# Служба автозапуска приложения на Linux (systemd, от имени пользователя).
+#
+# Установка (путь к папке проекта замените на свой):
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/dev-navigator.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now dev-navigator
+#   sudo loginctl enable-linger $USER     # служба работает и без активного входа пользователя
+#
+# Просмотр журнала:  journalctl --user -u dev-navigator -f
+
+[Unit]
+Description=DEV-navigator — Streamlit app
+After=network.target
+
+[Service]
+WorkingDirectory=%h/apps/dev-navigator
+ExecStart=%h/apps/dev-navigator/.venv/bin/streamlit run app/Home.py --server.address 0.0.0.0 --server.port 8501 --server.headless true --browser.gatherUsageStats false
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
